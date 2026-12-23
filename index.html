@@ -3,13 +3,54 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Blacksmith Bellows Room Game</title>
+    <meta name="theme-color" content="#11100e">
+    <title>Cinder-Hearth Pyrometer</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <div id="game-container">
-        <canvas id="game-canvas"></canvas>
-    </div>
+    <main id="game-container" aria-label="Cinder-Hearth Pyrometer game">
+        <canvas id="game-canvas" aria-hidden="true"></canvas>
+        <div class="room-shade" aria-hidden="true"></div>
+        <header class="topline">
+            <a class="wordmark" href="#title" aria-label="Cinder-Hearth home">CH<span> / </span>PYROMETER</a>
+            <div class="top-actions">
+                <span class="room-label"><i></i> THE LOWER FORGE</span>
+                <button class="top-restart" id="restart-button" type="button"><span aria-hidden="true">&#8635;</span> Restart</button>
+            </div>
+        </header>
+
+        <section class="screen title-screen" id="title-screen" aria-labelledby="game-title">
+            <p class="eyebrow"><span></span> A FORGEKEEPER'S TRIAL <span></span></p>
+            <h1 id="game-title" tabindex="-1">CINDER-HEARTH<br><em>PYROMETER</em></h1>
+            <p class="subtitle">Read the fire. Master the heat.</p>
+            <nav class="menu" aria-label="Main menu">
+                <button class="menu-button primary" id="play-button" type="button"><span>01</span> Play Game <b aria-hidden="true">&#8594;</b></button>
+                <button class="menu-button" id="instructions-button" type="button"><span>02</span> Instructions <b aria-hidden="true">+</b></button>
+            </nav>
+            <p class="edition">EST. IN IRON &amp; EMBER <span>·</span> VOL. I</p>
+        </section>
+
+        <section class="screen detail-screen" id="instructions-screen" aria-labelledby="instructions-title" hidden>
+            <p class="eyebrow"><span></span> FIELD NOTES <span></span></p>
+            <h2 id="instructions-title" tabindex="-1">Read the fire.</h2>
+            <p class="detail-copy">A good blade begins at the right heat. Watch the furnace glow and keep your pyrometer close as you work the forge.</p>
+            <dl class="field-notes">
+                <div><dt>01</dt><dd>Start a new forge session with <strong>Play Game</strong>.</dd></div>
+                <div><dt>02</dt><dd>Use the in-game controls to tend the fire and read its temperature.</dd></div>
+                <div><dt>03</dt><dd>Choose <strong>Restart</strong> at any time to return to the hearth.</dd></div>
+            </dl>
+            <button class="back-button" id="back-button" type="button"><span aria-hidden="true">&#8592;</span> Back to hearth</button>
+        </section>
+
+        <section class="screen detail-screen play-screen" id="play-screen" aria-labelledby="play-title" hidden>
+            <p class="eyebrow"><span></span> THE FORGE IS LIT <span></span></p>
+            <h2 id="play-title" tabindex="-1">The hearth awaits.</h2>
+            <p class="detail-copy">Your forge session has begun. The coals are glowing; bring your pyrometer to the workbench.</p>
+            <div class="heat-readout"><span class="heat-mark" aria-hidden="true"></span><span>FURNACE</span><strong>READY</strong></div>
+        </section>
+
+        <footer class="bottomline"><span>BLACKSMITH'S WORKSHOP</span><span>KEEP THE FIRE</span></footer>
+    </main>
     <script src="script.js"></script>
 </body>
 </html>
