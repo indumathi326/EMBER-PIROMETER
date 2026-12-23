@@ -6,6 +6,17 @@ const screens = {
     play: document.getElementById('play-screen')
 };
 const movementState = document.getElementById('movement-state');
+const nodeMessage = document.getElementById('node-message');
+const nodeSchemes = [
+    { label: 'EMBER', glow: '#ff8a35', colors: ['#ffd87d', '#f68c38', '#db4930'] },
+    { label: 'TEMPER', glow: '#61d8b6', colors: ['#c6ffe7', '#54e0b0', '#3e9d9b'] },
+    { label: 'ARC', glow: '#bd8bff', colors: ['#ffd0f0', '#e77af1', '#9678ff'] }
+];
+const pyrometerNodes = [...document.querySelectorAll('.pyro-node')].map((button, index) => ({
+    button,
+    filaments: [...button.querySelectorAll('.filament')],
+    spectrumIndex: index
+}));
 const directionsByKey = {
     arrowup: 'up', w: 'up',
     arrowdown: 'down', s: 'down',
@@ -16,6 +27,32 @@ const pressedDirections = new Set();
 const player = { x: 0, y: 0, facing: 1, state: 'idle', walkPhase: 0, target: null };
 let gameActive = false;
 let previousFrame = 0;
+
+function updateNodeDisplay(node) {
+    const scheme = nodeSchemes[node.spectrumIndex];
+    node.button.querySelector('.node-spectrum').textContent = scheme.label;
+    node.button.setAttribute('aria-label', `Node ${pyrometerNodes.indexOf(node) + 1}, ${scheme.label} filaments`);
+    node.button.querySelector('.node-shell').style.setProperty('--node-glow', scheme.glow);
+    node.filaments.forEach((filament, index) => {
+        filament.style.setProperty('--filament-color', scheme.colors[index]);
+    });
+}
+
+function cycleNode(node) {
+    node.spectrumIndex = (node.spectrumIndex + 1) % nodeSchemes.length;
+    for (const otherNode of pyrometerNodes) {
+        const selected = otherNode === node;
+        otherNode.button.classList.toggle('selected', selected);
+        otherNode.button.setAttribute('aria-pressed', String(selected));
+    }
+    updateNodeDisplay(node);
+    nodeMessage.textContent = `NODE ${String(pyrometerNodes.indexOf(node) + 1).padStart(2, '0')} · ${nodeSchemes[node.spectrumIndex].label} FILAMENTS`;
+}
+
+for (const node of pyrometerNodes) {
+    updateNodeDisplay(node);
+    node.button.addEventListener('click', () => cycleNode(node));
+}
 
 function showScreen(name) {
     for (const [screenName, screen] of Object.entries(screens)) {

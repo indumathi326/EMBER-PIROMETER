@@ -37,7 +37,8 @@
             <dl class="field-notes">
                 <div><dt>01</dt><dd>Start a new forge session with <strong>Play Game</strong>.</dd></div>
                 <div><dt>02</dt><dd>Walk with the arrow keys or WASD. Click the floor to move to that spot.</dd></div>
-                <div><dt>03</dt><dd>Choose <strong>Restart</strong> at any time to return to the hearth.</dd></div>
+                <div><dt>03</dt><dd>Select either pyrometer node to cycle its filament spectrum.</dd></div>
+                <div><dt>04</dt><dd>Choose <strong>Restart</strong> at any time to return to the hearth.</dd></div>
             </dl>
             <button class="back-button" id="back-button" type="button"><span aria-hidden="true">&#8592;</span> Back to hearth</button>
         </section>
@@ -46,6 +47,19 @@
             <p class="eyebrow"><span></span> THE FORGE IS LIT <span></span></p>
             <h2 id="play-title" tabindex="-1">The hearth awaits.</h2>
             <p class="detail-copy">Your forge session has begun. The coals are glowing; bring your pyrometer to the workbench.</p>
+            <div class="node-bank" role="group" aria-label="Pyrometer filament nodes">
+                <button class="pyro-node" id="pyro-node-1" type="button" aria-pressed="false" aria-label="Node 1, Ember filaments">
+                    <span class="node-index">NODE 01</span>
+                    <span class="node-shell" aria-hidden="true"><span class="node-lens"><span class="node-filaments"><i class="filament"></i><i class="filament"></i><i class="filament"></i></span></span></span>
+                    <span class="node-spectrum">EMBER</span>
+                </button>
+                <button class="pyro-node" id="pyro-node-2" type="button" aria-pressed="false" aria-label="Node 2, Temper filaments">
+                    <span class="node-index">NODE 02</span>
+                    <span class="node-shell" aria-hidden="true"><span class="node-lens"><span class="node-filaments"><i class="filament"></i><i class="filament"></i><i class="filament"></i></span></span></span>
+                    <span class="node-spectrum">TEMPER</span>
+                </button>
+            </div>
+            <p class="node-message" id="node-message" aria-live="polite">TWIN NODES ONLINE</p>
             <div class="heat-readout"><span class="heat-mark" aria-hidden="true"></span><span>FURNACE</span><strong>READY</strong></div>
             <div class="player-readout"><span class="player-status-light" aria-hidden="true"></span><span>FORGEKEEPER</span><strong id="movement-state" aria-live="polite">IDLE</strong></div>
             <p class="movement-hint">WASD / ARROWS <span>·</span> CLICK TO WALK</p>
