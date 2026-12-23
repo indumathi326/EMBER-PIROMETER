@@ -6,6 +6,7 @@ const screens = {
     play: document.getElementById('play-screen')
 };
 const movementState = document.getElementById('movement-state');
+const actionCountDisplay = document.getElementById('action-count');
 const nodeMessage = document.getElementById('node-message');
 const nodeSchemes = [
     { label: 'EMBER', glow: '#ff8a35', colors: ['#ffd87d', '#f68c38', '#db4930'] },
@@ -51,6 +52,12 @@ const player = { x: 0, y: 0, facing: 1, state: 'idle', walkPhase: 0, target: nul
 let gameActive = false;
 let previousFrame = 0;
 let activeKilnIndex = 0;
+let actionCount = 0;
+
+function recordAction() {
+    actionCount += 1;
+    actionCountDisplay.textContent = String(actionCount);
+}
 
 function updateNodeDisplay(node) {
     const scheme = nodeSchemes[node.spectrumIndex];
@@ -178,6 +185,7 @@ function resetNodeMatch() {
 
 function cycleNode(node) {
     node.spectrumIndex = (node.spectrumIndex + 1) % nodeSchemes.length;
+    recordAction();
     setActiveKiln(pyrometerNodes.indexOf(node));
     updateNodeDisplay(node);
     updateMatchState();
@@ -190,8 +198,10 @@ for (const node of pyrometerNodes) {
 for (const zone of kilnZones) {
     for (const control of zone.element.querySelectorAll('.temperature-adjust')) {
         control.addEventListener('click', () => {
+            if (control.disabled) return;
             setActiveKiln(zone.index);
             zone.temperature = clamp(zone.temperature + Number(control.dataset.change), zone.scaleMin, zone.coreLimit);
+            recordAction();
             updateKilnDisplay(zone);
         });
     }
@@ -210,6 +220,8 @@ function showScreen(name) {
     player.target = null;
     previousFrame = 0;
     if (gameActive) {
+        actionCount = 0;
+        actionCountDisplay.textContent = '0';
         resetNodeMatch();
         player.x = canvas.clientWidth * .46;
         player.y = canvas.clientHeight * .83 + 18;
@@ -245,6 +257,7 @@ window.addEventListener('keydown', (event) => {
     const direction = directionsByKey[event.key.toLowerCase()];
     if (!direction) return;
     event.preventDefault();
+    if (!pressedDirections.has(direction)) recordAction();
     pressedDirections.add(direction);
     player.target = null;
 });
@@ -266,6 +279,7 @@ document.getElementById('game-container').addEventListener('pointerdown', (event
         x: clamp(event.clientX - bounds.left, 26 * scale, canvas.clientWidth - 26 * scale),
         y: clamp(event.clientY - bounds.top, floorY - 28 * scale, canvas.clientHeight - 18 * scale)
     };
+    recordAction();
     pressedDirections.clear();
 });
 
