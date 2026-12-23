@@ -71,7 +71,7 @@ button, a { font: inherit; }
     animation: arrive .55s ease-out both;
 }
 
-.title-screen { padding: 56px 0; text-align: center; }
+.title-screen { width: min(700px, calc(100% - 40px)); padding: 56px 0; text-align: center; }
 .eyebrow {
     display: flex;
     align-items: center;
