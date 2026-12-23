@@ -62,22 +62,34 @@
             </div>
             <p class="node-message is-mismatched" id="node-message" aria-live="polite">MISMATCH · MATCH BOTH FILAMENT COLORS</p>
             <div class="kiln-zones" role="group" aria-label="Kiln temperature controls">
-                <section class="kiln-zone is-cold is-active" id="kiln-zone-1" data-zone="0" data-start="800" data-safe-min="850" data-safe-max="950" data-scale-min="700" data-scale-max="1300" aria-labelledby="kiln-title-1">
+                <section class="kiln-zone is-cold is-active" id="kiln-zone-1" data-zone="0" data-start="800" data-safe-min="850" data-safe-max="950" data-scale-min="700" data-scale-max="1300" data-core-limit="1025" data-warning-margin="50" aria-labelledby="kiln-title-1">
                     <div class="kiln-heading"><h3 id="kiln-title-1">KILN 01</h3><span class="kiln-link">NODE 01 · LIVE</span></div>
                     <div class="kiln-reading-row"><output class="kiln-reading" aria-live="polite"><span class="kiln-value">800</span><span class="kiln-unit">°C</span></output><span class="kiln-status">TOO COOL</span></div>
                     <div class="kiln-meter" role="meter" aria-label="Kiln 1 temperature" aria-valuemin="700" aria-valuemax="1300" aria-valuenow="800" aria-valuetext="800 degrees Celsius; below safe range 850 to 950 degrees">
                         <span class="safe-band" style="left: 25%; width: 16.67%"></span><span class="temperature-marker" style="left: 16.67%"></span>
                     </div>
                     <div class="kiln-scale"><span>700</span><span>SAFE 850–950°C</span><span>1300</span></div>
+                    <div class="core-state">
+                        <div class="core-heading"><span>FRAGILE CORE</span><span>LIMIT 1025°C</span></div>
+                        <div class="core-temperature-row"><span>CORE TEMP</span><strong><span class="core-temperature">800</span>°C</strong></div>
+                        <div class="core-meter" role="meter" aria-label="Kiln 1 core stability" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" aria-valuetext="100 percent stable"><span class="core-stability-fill"></span></div>
+                        <div class="core-footer"><span>STABILITY <strong class="core-stability-value">100</strong>%</span><span class="core-warning" aria-live="polite">CORE STABLE</span></div>
+                    </div>
                     <div class="kiln-controls"><button class="temperature-adjust" type="button" data-change="-25" aria-label="Lower kiln 1 temperature">&#8722;</button><button class="temperature-adjust" type="button" data-change="25" aria-label="Raise kiln 1 temperature">+</button></div>
                 </section>
-                <section class="kiln-zone is-hot" id="kiln-zone-2" data-zone="1" data-start="1200" data-safe-min="1050" data-safe-max="1150" data-scale-min="700" data-scale-max="1300" aria-labelledby="kiln-title-2">
+                <section class="kiln-zone is-hot" id="kiln-zone-2" data-zone="1" data-start="1200" data-safe-min="1050" data-safe-max="1150" data-scale-min="700" data-scale-max="1300" data-core-limit="1250" data-warning-margin="50" aria-labelledby="kiln-title-2">
                     <div class="kiln-heading"><h3 id="kiln-title-2">KILN 02</h3><span class="kiln-link">NODE 02 · STANDBY</span></div>
                     <div class="kiln-reading-row"><output class="kiln-reading" aria-live="polite"><span class="kiln-value">1200</span><span class="kiln-unit">°C</span></output><span class="kiln-status">TOO HOT</span></div>
                     <div class="kiln-meter" role="meter" aria-label="Kiln 2 temperature" aria-valuemin="700" aria-valuemax="1300" aria-valuenow="1200" aria-valuetext="1200 degrees Celsius; above safe range 1050 to 1150 degrees">
                         <span class="safe-band" style="left: 58.33%; width: 16.67%"></span><span class="temperature-marker" style="left: 83.33%"></span>
                     </div>
                     <div class="kiln-scale"><span>700</span><span>SAFE 1050–1150°C</span><span>1300</span></div>
+                    <div class="core-state">
+                        <div class="core-heading"><span>FRAGILE CORE</span><span>LIMIT 1250°C</span></div>
+                        <div class="core-temperature-row"><span>CORE TEMP</span><strong><span class="core-temperature">1200</span>°C</strong></div>
+                        <div class="core-meter" role="meter" aria-label="Kiln 2 core stability" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" aria-valuetext="100 percent stable"><span class="core-stability-fill"></span></div>
+                        <div class="core-footer"><span>STABILITY <strong class="core-stability-value">100</strong>%</span><span class="core-warning" aria-live="polite">APPROACHING CORE LIMIT</span></div>
+                    </div>
                     <div class="kiln-controls"><button class="temperature-adjust" type="button" data-change="-25" aria-label="Lower kiln 2 temperature">&#8722;</button><button class="temperature-adjust" type="button" data-change="25" aria-label="Raise kiln 2 temperature">+</button></div>
                 </section>
             </div>

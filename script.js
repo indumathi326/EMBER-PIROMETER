@@ -25,11 +25,20 @@ const kilnZones = [...document.querySelectorAll('.kiln-zone')].map((element) => 
     safeMax: Number(element.dataset.safeMax),
     scaleMin: Number(element.dataset.scaleMin),
     scaleMax: Number(element.dataset.scaleMax),
+    coreLimit: Number(element.dataset.coreLimit),
+    warningMargin: Number(element.dataset.warningMargin),
+    coreTemperature: Number(element.dataset.start),
+    stability: 100,
     value: element.querySelector('.kiln-value'),
     status: element.querySelector('.kiln-status'),
     meter: element.querySelector('.kiln-meter'),
     marker: element.querySelector('.temperature-marker'),
-    link: element.querySelector('.kiln-link')
+    link: element.querySelector('.kiln-link'),
+    coreValue: element.querySelector('.core-temperature'),
+    coreMeter: element.querySelector('.core-meter'),
+    stabilityValue: element.querySelector('.core-stability-value'),
+    stabilityFill: element.querySelector('.core-stability-fill'),
+    coreWarning: element.querySelector('.core-warning')
 }));
 const directionsByKey = {
     arrowup: 'up', w: 'up',
@@ -57,15 +66,70 @@ function updateKilnDisplay(zone) {
     const isHot = zone.temperature > zone.safeMax;
     const status = isCold ? 'TOO COOL' : isHot ? 'TOO HOT' : 'IN RANGE';
     const position = ((zone.temperature - zone.scaleMin) / (zone.scaleMax - zone.scaleMin)) * 100;
+    const roundedCoreTemperature = Math.round(zone.coreTemperature);
+    const roundedStability = Math.round(zone.stability);
+    const approachingLimit = zone.coreTemperature >= zone.coreLimit - zone.warningMargin;
+    const coreAtLimit = zone.coreTemperature >= zone.coreLimit - .5;
+    const heatLocked = zone.temperature >= zone.coreLimit;
+    const stabilityLow = zone.stability < 30;
+    const warning = coreAtLimit
+        ? 'CORE AT LIMIT · HEAT LOCKED'
+        : heatLocked
+            ? 'HEAT LOCKED · CORE SAFE'
+        : approachingLimit
+            ? 'APPROACHING CORE LIMIT · REDUCE HEAT'
+            : stabilityLow
+                ? 'CORE UNSTABLE · REDUCE HEAT'
+                : 'CORE STABLE';
     zone.element.classList.toggle('is-cold', isCold);
     zone.element.classList.toggle('is-hot', isHot);
     zone.element.classList.toggle('is-safe', !isCold && !isHot);
-    zone.value.textContent = zone.temperature;
-    zone.status.textContent = status;
+    zone.element.classList.toggle('core-approaching', (approachingLimit && !coreAtLimit) || heatLocked);
+    zone.element.classList.toggle('core-at-limit', coreAtLimit);
+    zone.element.classList.toggle('core-unstable', stabilityLow);
+    if (zone.value.textContent !== String(zone.temperature)) zone.value.textContent = zone.temperature;
+    if (zone.status.textContent !== status) zone.status.textContent = status;
     zone.marker.style.left = `${position}%`;
-    zone.meter.setAttribute('aria-valuenow', String(zone.temperature));
-    zone.meter.setAttribute('aria-valuetext', `${zone.temperature} degrees Celsius; ${isCold ? 'below' : isHot ? 'above' : 'inside'} safe range ${zone.safeMin} to ${zone.safeMax} degrees`);
-    zone.link.textContent = `NODE ${String(zone.index + 1).padStart(2, '0')} · ${zone.index === activeKilnIndex ? 'LIVE' : 'STANDBY'}`;
+    const meterValue = String(zone.temperature);
+    if (zone.meter.getAttribute('aria-valuenow') !== meterValue) zone.meter.setAttribute('aria-valuenow', meterValue);
+    const meterDescription = `${zone.temperature} degrees Celsius; ${isCold ? 'below' : isHot ? 'above' : 'inside'} safe range ${zone.safeMin} to ${zone.safeMax} degrees`;
+    if (zone.meter.getAttribute('aria-valuetext') !== meterDescription) zone.meter.setAttribute('aria-valuetext', meterDescription);
+    const linkText = `NODE ${String(zone.index + 1).padStart(2, '0')} · ${zone.index === activeKilnIndex ? 'LIVE' : 'STANDBY'}`;
+    if (zone.link.textContent !== linkText) zone.link.textContent = linkText;
+    if (zone.coreValue.textContent !== String(roundedCoreTemperature)) zone.coreValue.textContent = roundedCoreTemperature;
+    if (zone.stabilityValue.textContent !== String(roundedStability)) zone.stabilityValue.textContent = roundedStability;
+    zone.stabilityFill.style.width = `${zone.stability}%`;
+    const stabilityReading = String(roundedStability);
+    if (zone.coreMeter.getAttribute('aria-valuenow') !== stabilityReading) zone.coreMeter.setAttribute('aria-valuenow', stabilityReading);
+    const stabilityDescription = `${roundedStability} percent stable; core temperature ${roundedCoreTemperature} degrees Celsius`;
+    if (zone.coreMeter.getAttribute('aria-valuetext') !== stabilityDescription) zone.coreMeter.setAttribute('aria-valuetext', stabilityDescription);
+    if (zone.coreWarning.textContent !== warning) zone.coreWarning.textContent = warning;
+    zone.coreWarning.classList.toggle('is-warning', approachingLimit && !coreAtLimit);
+    zone.coreWarning.classList.toggle('is-critical', coreAtLimit || stabilityLow);
+    for (const control of zone.element.querySelectorAll('.temperature-adjust')) {
+        const nextTemperature = zone.temperature + Number(control.dataset.change);
+        control.disabled = nextTemperature < zone.scaleMin || nextTemperature > zone.coreLimit;
+        control.title = control.disabled && Number(control.dataset.change) > 0
+            ? `Core heat limit: ${zone.coreLimit} degrees Celsius`
+            : '';
+    }
+}
+
+function updateCoreState(delta) {
+    if (!delta) return;
+    for (const zone of kilnZones) {
+        zone.coreTemperature += (zone.temperature - zone.coreTemperature) * Math.min(delta * .72, 1);
+        zone.coreTemperature = clamp(zone.coreTemperature, zone.scaleMin, zone.coreLimit);
+        let stabilityRate = 1.8;
+        if (zone.coreTemperature < zone.safeMin) {
+            stabilityRate = -Math.min(4, (zone.safeMin - zone.coreTemperature) / 35);
+        } else if (zone.coreTemperature > zone.safeMax) {
+            stabilityRate = -Math.min(6, (zone.coreTemperature - zone.safeMax) / 30);
+        }
+        if (zone.coreTemperature >= zone.coreLimit - zone.warningMargin) stabilityRate -= 2;
+        zone.stability = clamp(zone.stability + stabilityRate * delta, 0, 100);
+        updateKilnDisplay(zone);
+    }
 }
 
 function setActiveKiln(index) {
@@ -105,6 +169,8 @@ function resetNodeMatch() {
     }
     kilnZones.forEach((zone) => {
         zone.temperature = Number(zone.element.dataset.start);
+        zone.coreTemperature = zone.temperature;
+        zone.stability = 100;
     });
     setActiveKiln(0);
     updateMatchState();
@@ -125,7 +191,7 @@ for (const zone of kilnZones) {
     for (const control of zone.element.querySelectorAll('.temperature-adjust')) {
         control.addEventListener('click', () => {
             setActiveKiln(zone.index);
-            zone.temperature = clamp(zone.temperature + Number(control.dataset.change), zone.scaleMin, zone.scaleMax);
+            zone.temperature = clamp(zone.temperature + Number(control.dataset.change), zone.scaleMin, zone.coreLimit);
             updateKilnDisplay(zone);
         });
     }
@@ -247,6 +313,7 @@ function gameFrame(timestamp) {
         player.walkPhase += delta * 11;
     }
     setPlayerState(isMoving ? 'walking' : 'idle');
+    updateCoreState(delta);
 
     drawBackground();
     drawMoveTarget(timestamp);

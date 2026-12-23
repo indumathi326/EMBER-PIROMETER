@@ -154,6 +154,23 @@ h2 { color: #f6eee4; font-size: clamp(36px, 5vw, 54px); }
 .temperature-adjust { display: grid; place-items: center; width: 30px; height: 25px; border: 1px solid rgba(218, 189, 153, .38); background: rgba(24, 21, 18, .8); color: #f0c292; cursor: pointer; font-family: Arial, sans-serif; font-size: 16px; line-height: 1; transition: background .16s ease, border-color .16s ease, color .16s ease; }
 .temperature-adjust:hover, .temperature-adjust:focus-visible { border-color: var(--ember-bright); background: rgba(238, 131, 54, .16); color: #fff0dc; outline: none; }
 .temperature-adjust:focus-visible { box-shadow: 0 0 0 2px rgba(241, 138, 59, .28); }
+.temperature-adjust:disabled { border-color: rgba(220, 194, 166, .16); color: #62594f; cursor: not-allowed; }
+.core-state { margin-top: 7px; padding-top: 6px; border-top: 1px solid rgba(220, 194, 166, .16); color: #a99b8c; font-family: Arial, sans-serif; }
+.core-heading, .core-temperature-row, .core-footer { display: flex; align-items: center; justify-content: space-between; gap: 5px; }
+.core-heading { color: #b9aa98; font-size: 6px; letter-spacing: 1px; }
+.core-heading span:last-child { color: #81776b; white-space: nowrap; }
+.core-temperature-row { margin: 5px 0 3px; font-size: 6px; letter-spacing: .8px; }
+.core-temperature-row strong { color: #eee2d2; font-size: 8px; font-weight: 400; white-space: nowrap; }
+.core-meter { height: 4px; overflow: hidden; border: 1px solid rgba(213, 194, 168, .19); background: #151311; }
+.core-stability-fill { display: block; width: 100%; height: 100%; background: #8ac797; box-shadow: 0 0 6px rgba(138, 199, 151, .5); transition: width .25s ease, background .2s ease; }
+.core-footer { margin-top: 4px; font-size: 5.5px; letter-spacing: .65px; white-space: nowrap; }
+.core-footer > span:first-child { color: #908578; }
+.core-stability-value { color: #a7ddb1; font-size: 6px; }
+.core-warning { color: #9dcba4; text-align: right; }
+.kiln-zone.core-approaching .core-warning { color: #f0bd73; }
+.kiln-zone.core-approaching .core-stability-fill { background: #e4ae67; }
+.kiln-zone.core-at-limit .core-warning, .kiln-zone.core-unstable .core-warning { color: #f18168; }
+.kiln-zone.core-at-limit .core-stability-fill, .kiln-zone.core-unstable .core-stability-fill { background: #e47560; }
 .player-readout { display: flex; align-items: center; gap: 10px; width: min(320px, 100%); padding: 13px 18px; border-bottom: 1px solid rgba(220, 194, 166, .25); color: #a99b8c; font-family: Arial, sans-serif; font-size: 9px; letter-spacing: 1.8px; }
 .player-status-light { width: 6px; height: 6px; background: var(--ember); box-shadow: 0 0 10px var(--ember); }
 .player-readout strong { margin-left: auto; color: var(--ember-bright); font-size: 10px; letter-spacing: 2px; }
@@ -194,6 +211,17 @@ h2 { color: #f6eee4; font-size: clamp(36px, 5vw, 54px); }
     .play-screen { padding-top: 18px; padding-bottom: 18px; }
 }
 
+@media (min-height: 681px) and (max-height: 760px) {
+    .play-screen { padding-top: 18px; padding-bottom: 18px; }
+    .play-screen .detail-copy { margin: 12px 0 16px; line-height: 1.45; }
+    .node-bank { gap: 14px; margin-top: 13px; margin-bottom: 4px; }
+    .pyro-node { gap: 5px; padding-top: 3px; padding-bottom: 5px; }
+    .kiln-zone { padding-top: 7px; padding-bottom: 6px; }
+    .core-state { margin-top: 5px; padding-top: 4px; }
+    .player-readout { padding-top: 9px; padding-bottom: 9px; }
+    .movement-hint { margin-top: 11px; }
+}
+
 @media (max-height: 600px) {
     .play-screen { padding-top: 8px; padding-bottom: 8px; }
     .play-screen .eyebrow { margin-bottom: 10px; }
@@ -212,6 +240,9 @@ h2 { color: #f6eee4; font-size: clamp(36px, 5vw, 54px); }
     .kiln-zone { padding: 6px 7px; }
     .kiln-reading-row { margin: 4px 0; }
     .kiln-reading { font-size: 17px; }
+    .core-state { margin-top: 4px; padding-top: 4px; }
+    .core-temperature-row { margin: 3px 0 2px; }
+    .core-footer { margin-top: 3px; }
     .kiln-scale { margin-top: 3px; }
     .kiln-controls { margin-top: 4px; }
     .temperature-adjust { width: 28px; height: 22px; }
