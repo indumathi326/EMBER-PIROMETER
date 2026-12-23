@@ -5,6 +5,17 @@ const screens = {
     instructions: document.getElementById('instructions-screen'),
     play: document.getElementById('play-screen')
 };
+const movementState = document.getElementById('movement-state');
+const directionsByKey = {
+    arrowup: 'up', w: 'up',
+    arrowdown: 'down', s: 'down',
+    arrowleft: 'left', a: 'left',
+    arrowright: 'right', d: 'right'
+};
+const pressedDirections = new Set();
+const player = { x: 0, y: 0, facing: 1, state: 'idle', walkPhase: 0, target: null };
+let gameActive = false;
+let previousFrame = 0;
 
 function showScreen(name) {
     for (const [screenName, screen] of Object.entries(screens)) {
@@ -12,6 +23,18 @@ function showScreen(name) {
     }
     const heading = screens[name].querySelector('h1, h2');
     heading.focus?.({ preventScroll: true });
+    gameActive = name === 'play';
+    pressedDirections.clear();
+    player.target = null;
+    previousFrame = 0;
+    if (gameActive) {
+        player.x = canvas.clientWidth * .46;
+        player.y = canvas.clientHeight * .83 + 18;
+        setPlayerState('idle');
+        requestAnimationFrame(gameFrame);
+    } else {
+        drawBackground();
+    }
 }
 
 document.getElementById('play-button').addEventListener('click', () => showScreen('play'));
@@ -26,6 +49,193 @@ function resizeCanvas() {
     canvas.height = Math.round(bounds.height * pixelRatio);
     ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
     drawBackground();
+}
+
+function setPlayerState(state) {
+    if (player.state === state) return;
+    player.state = state;
+    movementState.textContent = state === 'walking' ? 'WALK' : 'IDLE';
+}
+
+window.addEventListener('keydown', (event) => {
+    if (!gameActive) return;
+    const direction = directionsByKey[event.key.toLowerCase()];
+    if (!direction) return;
+    event.preventDefault();
+    pressedDirections.add(direction);
+    player.target = null;
+});
+
+window.addEventListener('keyup', (event) => {
+    const direction = directionsByKey[event.key.toLowerCase()];
+    if (direction) pressedDirections.delete(direction);
+});
+
+window.addEventListener('blur', () => pressedDirections.clear());
+
+document.getElementById('game-container').addEventListener('pointerdown', (event) => {
+    if (!gameActive || !event.isPrimary || (event.pointerType === 'mouse' && event.button !== 0)) return;
+    if (event.target.closest('button, a, .screen')) return;
+    const bounds = canvas.getBoundingClientRect();
+    const scale = getPlayerScale();
+    const floorY = canvas.clientHeight * .83;
+    player.target = {
+        x: clamp(event.clientX - bounds.left, 26 * scale, canvas.clientWidth - 26 * scale),
+        y: clamp(event.clientY - bounds.top, floorY - 28 * scale, canvas.clientHeight - 18 * scale)
+    };
+    pressedDirections.clear();
+});
+
+function clamp(value, minimum, maximum) {
+    return Math.max(minimum, Math.min(maximum, value));
+}
+
+function getPlayerScale() {
+    return Math.max(.64, Math.min(1.05, Math.sqrt((canvas.clientWidth / 960) * (canvas.clientHeight / 640))));
+}
+
+function gameFrame(timestamp) {
+    if (!gameActive) return;
+    const delta = previousFrame ? Math.min((timestamp - previousFrame) / 1000, .04) : 0;
+    previousFrame = timestamp;
+
+    let moveX = Number(pressedDirections.has('right')) - Number(pressedDirections.has('left'));
+    let moveY = Number(pressedDirections.has('down')) - Number(pressedDirections.has('up'));
+    if (!moveX && !moveY && player.target) {
+        moveX = player.target.x - player.x;
+        moveY = player.target.y - player.y;
+        const distance = Math.hypot(moveX, moveY);
+        if (distance < 4) {
+            player.target = null;
+            moveX = 0;
+            moveY = 0;
+        } else {
+            moveX /= distance;
+            moveY /= distance;
+        }
+    }
+
+    const isMoving = Boolean(moveX || moveY);
+    if (isMoving) {
+        const magnitude = Math.hypot(moveX, moveY);
+        moveX /= magnitude;
+        moveY /= magnitude;
+        const speed = 225 * getPlayerScale();
+        player.x += moveX * speed * delta;
+        player.y += moveY * speed * delta;
+        if (moveX) player.facing = moveX < 0 ? -1 : 1;
+        const scale = getPlayerScale();
+        player.x = clamp(player.x, 26 * scale, canvas.clientWidth - 26 * scale);
+        player.y = clamp(player.y, canvas.clientHeight * .83 - 28 * scale, canvas.clientHeight - 18 * scale);
+        player.walkPhase += delta * 11;
+    }
+    setPlayerState(isMoving ? 'walking' : 'idle');
+
+    drawBackground();
+    drawMoveTarget(timestamp);
+    drawPlayer(timestamp);
+    requestAnimationFrame(gameFrame);
+}
+
+function drawMoveTarget(timestamp) {
+    if (!player.target) return;
+    const pulse = 1 + Math.sin(timestamp * .008) * .12;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255, 170, 88, .76)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(player.target.x, player.target.y - 2, 11 * pulse, 0, Math.PI * 2);
+    ctx.moveTo(player.target.x - 4, player.target.y - 2);
+    ctx.lineTo(player.target.x + 4, player.target.y - 2);
+    ctx.moveTo(player.target.x, player.target.y - 6);
+    ctx.lineTo(player.target.x, player.target.y + 2);
+    ctx.stroke();
+    ctx.restore();
+}
+
+function drawPlayer(timestamp) {
+    const scale = getPlayerScale();
+    const walking = player.state === 'walking';
+    const stride = walking ? Math.sin(player.walkPhase) * 6 : 0;
+    const bob = walking ? Math.abs(Math.sin(player.walkPhase)) * 2 : Math.sin(timestamp * .002) * 1.2;
+
+    ctx.save();
+    ctx.translate(player.x, player.y - bob * scale);
+    ctx.scale(player.facing * scale, scale);
+
+    ctx.fillStyle = 'rgba(0, 0, 0, .55)';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, 21, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = '#25292a';
+    ctx.lineWidth = 11;
+    ctx.beginPath();
+    ctx.moveTo(-7, -31);
+    ctx.lineTo(-7 - stride, -10);
+    ctx.moveTo(7, -31);
+    ctx.lineTo(7 + stride, -10);
+    ctx.stroke();
+    ctx.strokeStyle = '#5d4535';
+    ctx.lineWidth = 9;
+    ctx.beginPath();
+    ctx.moveTo(-7 - stride, -10);
+    ctx.lineTo(-13 - stride, -5);
+    ctx.moveTo(7 + stride, -10);
+    ctx.lineTo(14 + stride, -5);
+    ctx.stroke();
+
+    ctx.fillStyle = '#485257';
+    ctx.beginPath();
+    ctx.moveTo(-16, -64); ctx.lineTo(15, -64); ctx.lineTo(19, -34);
+    ctx.lineTo(12, -29); ctx.lineTo(-13, -29); ctx.lineTo(-19, -36); ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#9c784e';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(-13, -48); ctx.lineTo(13, -48); ctx.stroke();
+
+    ctx.fillStyle = '#874d30';
+    ctx.beginPath();
+    ctx.moveTo(-10, -49); ctx.lineTo(10, -49); ctx.lineTo(12, -31);
+    ctx.lineTo(-12, -31); ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#c18b54';
+    ctx.fillRect(-4, -47, 8, 3);
+
+    ctx.strokeStyle = '#4b5050';
+    ctx.lineWidth = 9;
+    ctx.beginPath();
+    ctx.moveTo(-15, -59); ctx.lineTo(-20 - stride, -42);
+    ctx.moveTo(15, -59); ctx.lineTo(20 + stride, -42);
+    ctx.stroke();
+    ctx.fillStyle = '#bc895f';
+    ctx.beginPath();
+    ctx.arc(-20 - stride, -41, 5, 0, Math.PI * 2);
+    ctx.arc(20 + stride, -41, 5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#c7926b';
+    ctx.beginPath();
+    ctx.arc(0, -76, 12, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#302723';
+    ctx.beginPath();
+    ctx.arc(0, -80, 12, Math.PI, Math.PI * 2);
+    ctx.lineTo(11, -74); ctx.lineTo(-11, -74); ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#92918a';
+    ctx.beginPath();
+    ctx.moveTo(-15, -78); ctx.lineTo(-12, -91); ctx.lineTo(9, -91);
+    ctx.lineTo(16, -78); ctx.lineTo(5, -81); ctx.lineTo(-7, -81); ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#d5a359';
+    ctx.fillRect(-14, -79, 28, 3);
+    ctx.fillStyle = '#332922';
+    ctx.fillRect(4, -75, 2, 2);
+
+    ctx.restore();
 }
 
 function drawBackground() {
