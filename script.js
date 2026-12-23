@@ -17,6 +17,20 @@ const pyrometerNodes = [...document.querySelectorAll('.pyro-node')].map((button,
     filaments: [...button.querySelectorAll('.filament')],
     spectrumIndex: index
 }));
+const kilnZones = [...document.querySelectorAll('.kiln-zone')].map((element) => ({
+    element,
+    index: Number(element.dataset.zone),
+    temperature: Number(element.dataset.start),
+    safeMin: Number(element.dataset.safeMin),
+    safeMax: Number(element.dataset.safeMax),
+    scaleMin: Number(element.dataset.scaleMin),
+    scaleMax: Number(element.dataset.scaleMax),
+    value: element.querySelector('.kiln-value'),
+    status: element.querySelector('.kiln-status'),
+    meter: element.querySelector('.kiln-meter'),
+    marker: element.querySelector('.temperature-marker'),
+    link: element.querySelector('.kiln-link')
+}));
 const directionsByKey = {
     arrowup: 'up', w: 'up',
     arrowdown: 'down', s: 'down',
@@ -27,6 +41,7 @@ const pressedDirections = new Set();
 const player = { x: 0, y: 0, facing: 1, state: 'idle', walkPhase: 0, target: null };
 let gameActive = false;
 let previousFrame = 0;
+let activeKilnIndex = 0;
 
 function updateNodeDisplay(node) {
     const scheme = nodeSchemes[node.spectrumIndex];
@@ -34,6 +49,35 @@ function updateNodeDisplay(node) {
     node.button.querySelector('.node-shell').style.setProperty('--node-glow', scheme.glow);
     node.filaments.forEach((filament, index) => {
         filament.style.setProperty('--filament-color', scheme.colors[index]);
+    });
+}
+
+function updateKilnDisplay(zone) {
+    const isCold = zone.temperature < zone.safeMin;
+    const isHot = zone.temperature > zone.safeMax;
+    const status = isCold ? 'TOO COOL' : isHot ? 'TOO HOT' : 'IN RANGE';
+    const position = ((zone.temperature - zone.scaleMin) / (zone.scaleMax - zone.scaleMin)) * 100;
+    zone.element.classList.toggle('is-cold', isCold);
+    zone.element.classList.toggle('is-hot', isHot);
+    zone.element.classList.toggle('is-safe', !isCold && !isHot);
+    zone.value.textContent = zone.temperature;
+    zone.status.textContent = status;
+    zone.marker.style.left = `${position}%`;
+    zone.meter.setAttribute('aria-valuenow', String(zone.temperature));
+    zone.meter.setAttribute('aria-valuetext', `${zone.temperature} degrees Celsius; ${isCold ? 'below' : isHot ? 'above' : 'inside'} safe range ${zone.safeMin} to ${zone.safeMax} degrees`);
+    zone.link.textContent = `NODE ${String(zone.index + 1).padStart(2, '0')} · ${zone.index === activeKilnIndex ? 'LIVE' : 'STANDBY'}`;
+}
+
+function setActiveKiln(index) {
+    activeKilnIndex = index;
+    pyrometerNodes.forEach((node, nodeIndex) => {
+        const selected = nodeIndex === index;
+        node.button.classList.toggle('selected', selected);
+        node.button.setAttribute('aria-pressed', String(selected));
+    });
+    kilnZones.forEach((zone) => {
+        zone.element.classList.toggle('is-active', zone.index === index);
+        updateKilnDisplay(zone);
     });
 }
 
@@ -57,20 +101,18 @@ function updateMatchState() {
 function resetNodeMatch() {
     for (const [index, node] of pyrometerNodes.entries()) {
         node.spectrumIndex = index;
-        node.button.classList.remove('selected');
-        node.button.setAttribute('aria-pressed', 'false');
         updateNodeDisplay(node);
     }
+    kilnZones.forEach((zone) => {
+        zone.temperature = Number(zone.element.dataset.start);
+    });
+    setActiveKiln(0);
     updateMatchState();
 }
 
 function cycleNode(node) {
     node.spectrumIndex = (node.spectrumIndex + 1) % nodeSchemes.length;
-    for (const otherNode of pyrometerNodes) {
-        const selected = otherNode === node;
-        otherNode.button.classList.toggle('selected', selected);
-        otherNode.button.setAttribute('aria-pressed', String(selected));
-    }
+    setActiveKiln(pyrometerNodes.indexOf(node));
     updateNodeDisplay(node);
     updateMatchState();
 }
@@ -79,6 +121,16 @@ for (const node of pyrometerNodes) {
     updateNodeDisplay(node);
     node.button.addEventListener('click', () => cycleNode(node));
 }
+for (const zone of kilnZones) {
+    for (const control of zone.element.querySelectorAll('.temperature-adjust')) {
+        control.addEventListener('click', () => {
+            setActiveKiln(zone.index);
+            zone.temperature = clamp(zone.temperature + Number(control.dataset.change), zone.scaleMin, zone.scaleMax);
+            updateKilnDisplay(zone);
+        });
+    }
+}
+setActiveKiln(0);
 updateMatchState();
 
 function showScreen(name) {

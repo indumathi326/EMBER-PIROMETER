@@ -128,9 +128,32 @@ h2 { color: #f6eee4; font-size: clamp(36px, 5vw, 54px); }
 .back-button { padding: 12px 0; border: 0; background: none; color: var(--ember-bright); cursor: pointer; font-family: Arial, sans-serif; font-size: 11px; letter-spacing: 1px; }
 .back-button span { margin-right: 9px; font-size: 16px; vertical-align: -1px; }
 .back-button:focus-visible { outline: 1px solid var(--ember); outline-offset: 5px; }
-.heat-readout { display: flex; align-items: center; gap: 12px; width: min(320px, 100%); padding: 16px 18px; border-top: 1px solid rgba(220, 194, 166, .25); border-bottom: 1px solid rgba(220, 194, 166, .25); color: #a99b8c; font-family: Arial, sans-serif; font-size: 10px; letter-spacing: 2px; }
-.heat-mark { width: 8px; height: 8px; }
-.heat-readout strong { margin-left: auto; color: var(--ember-bright); font-size: 11px; letter-spacing: 2px; }
+.kiln-zones { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: min(500px, 100%); margin: 13px 0 9px; border-top: 1px solid rgba(220, 194, 166, .24); border-bottom: 1px solid rgba(220, 194, 166, .24); }
+.kiln-zone { min-width: 0; padding: 10px 12px 9px; border-top: 2px solid transparent; background: rgba(16, 14, 12, .24); transition: background .2s ease, border-color .2s ease; }
+.kiln-zone + .kiln-zone { border-left: 1px solid rgba(220, 194, 166, .2); }
+.kiln-zone.is-active { border-top-color: var(--ember); background: rgba(238, 131, 54, .065); }
+.kiln-heading, .kiln-reading-row, .kiln-scale, .kiln-controls { display: flex; align-items: center; justify-content: space-between; }
+.kiln-heading h3 { margin: 0; color: #e5d9ca; font-family: Arial, sans-serif; font-size: 9px; font-weight: 400; letter-spacing: 1.7px; }
+.kiln-link { color: #877a6d; font-family: Arial, sans-serif; font-size: 6px; letter-spacing: .8px; white-space: nowrap; }
+.kiln-zone.is-active .kiln-link { color: var(--ember-bright); }
+.kiln-reading-row { margin: 9px 0 6px; }
+.kiln-reading { color: #f0e4d4; font-family: Georgia, 'Times New Roman', serif; font-size: 20px; line-height: 1; }
+.kiln-unit { margin-left: 3px; color: #bdad9a; font-family: Arial, sans-serif; font-size: 9px; }
+.kiln-status { color: #d4aa7e; font-family: Arial, sans-serif; font-size: 7px; letter-spacing: 1px; }
+.kiln-zone.is-cold .kiln-status { color: #7fc5cb; }
+.kiln-zone.is-hot .kiln-status { color: #f08f73; }
+.kiln-zone.is-safe .kiln-status { color: #9fe0ad; }
+.kiln-meter { position: relative; height: 8px; overflow: visible; border: 1px solid rgba(222, 207, 183, .25); background: #141311; }
+.safe-band { position: absolute; top: 0; bottom: 0; background: rgba(107, 194, 129, .48); box-shadow: 0 0 7px rgba(107, 194, 129, .36); }
+.temperature-marker { position: absolute; top: 50%; z-index: 1; width: 9px; height: 14px; border: 1px solid #eee1cb; background: #82c9d0; box-shadow: 0 0 7px currentColor; transform: translate(-50%, -50%); }
+.kiln-zone.is-hot .temperature-marker { background: #ef896c; }
+.kiln-zone.is-safe .temperature-marker { background: #a6e4b2; }
+.kiln-scale { gap: 3px; margin-top: 6px; color: #897e72; font-family: Arial, sans-serif; font-size: 6px; letter-spacing: .25px; }
+.kiln-scale span:nth-child(2) { color: #a8d8af; text-align: center; }
+.kiln-controls { justify-content: center; gap: 8px; margin-top: 8px; }
+.temperature-adjust { display: grid; place-items: center; width: 30px; height: 25px; border: 1px solid rgba(218, 189, 153, .38); background: rgba(24, 21, 18, .8); color: #f0c292; cursor: pointer; font-family: Arial, sans-serif; font-size: 16px; line-height: 1; transition: background .16s ease, border-color .16s ease, color .16s ease; }
+.temperature-adjust:hover, .temperature-adjust:focus-visible { border-color: var(--ember-bright); background: rgba(238, 131, 54, .16); color: #fff0dc; outline: none; }
+.temperature-adjust:focus-visible { box-shadow: 0 0 0 2px rgba(241, 138, 59, .28); }
 .player-readout { display: flex; align-items: center; gap: 10px; width: min(320px, 100%); padding: 13px 18px; border-bottom: 1px solid rgba(220, 194, 166, .25); color: #a99b8c; font-family: Arial, sans-serif; font-size: 9px; letter-spacing: 1.8px; }
 .player-status-light { width: 6px; height: 6px; background: var(--ember); box-shadow: 0 0 10px var(--ember); }
 .player-readout strong { margin-left: auto; color: var(--ember-bright); font-size: 10px; letter-spacing: 2px; }
@@ -168,7 +191,32 @@ h2 { color: #f6eee4; font-size: clamp(36px, 5vw, 54px); }
     .menu-button { min-height: 48px; }
     .edition { margin-top: 18px; }
     .detail-screen { padding: 40px 0; }
-    .play-screen { padding-top: 24px; padding-bottom: 24px; }
+    .play-screen { padding-top: 18px; padding-bottom: 18px; }
+}
+
+@media (max-height: 600px) {
+    .play-screen { padding-top: 8px; padding-bottom: 8px; }
+    .play-screen .eyebrow { margin-bottom: 10px; }
+    .play-screen h2 { font-size: 32px; }
+    .play-screen .detail-copy { margin: 8px 0 12px; font-size: 13px; line-height: 1.35; }
+    .node-bank { gap: 12px; margin: 10px 0 2px; }
+    .pyro-node { gap: 4px; padding: 3px 6px; }
+    .node-shell { width: 54px; height: 54px; }
+    .node-lens { width: 42px; height: 42px; }
+    .node-filaments { height: 23px; }
+    .filament { height: 18px; }
+    .filament:nth-child(2) { height: 23px; }
+    .filament:nth-child(3) { height: 15px; }
+    .node-message { margin: 2px 0 3px; font-size: 7px; }
+    .kiln-zones { margin: 7px 0 4px; }
+    .kiln-zone { padding: 6px 7px; }
+    .kiln-reading-row { margin: 4px 0; }
+    .kiln-reading { font-size: 17px; }
+    .kiln-scale { margin-top: 3px; }
+    .kiln-controls { margin-top: 4px; }
+    .temperature-adjust { width: 28px; height: 22px; }
+    .player-readout { padding: 7px 12px; }
+    .movement-hint { margin-top: 9px; }
 }
 
 @media (max-width: 520px) {
@@ -176,4 +224,7 @@ h2 { color: #f6eee4; font-size: clamp(36px, 5vw, 54px); }
     .topline, .bottomline { right: 20px; left: 20px; }
     h1 { font-size: clamp(34px, 10vw, 48px); }
     .detail-copy { font-size: 15px; }
+    .kiln-zone { padding-right: 7px; padding-left: 7px; }
+    .kiln-link { font-size: 5.5px; letter-spacing: .4px; }
+    .kiln-scale { font-size: 5.5px; }
 }

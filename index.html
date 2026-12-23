@@ -38,7 +38,8 @@
                 <div><dt>01</dt><dd>Start a new forge session with <strong>Play Game</strong>.</dd></div>
                 <div><dt>02</dt><dd>Walk with the arrow keys or WASD. Click the floor to move to that spot.</dd></div>
                 <div><dt>03</dt><dd>Cycle either node until both filament spectra match. Green confirms calibration.</dd></div>
-                <div><dt>04</dt><dd>Choose <strong>Restart</strong> at any time to return to the hearth.</dd></div>
+                <div><dt>04</dt><dd>Select a node, then raise or lower its kiln until the reading is inside the safe band.</dd></div>
+                <div><dt>05</dt><dd>Choose <strong>Restart</strong> at any time to return to the hearth.</dd></div>
             </dl>
             <button class="back-button" id="back-button" type="button"><span aria-hidden="true">&#8592;</span> Back to hearth</button>
         </section>
@@ -46,7 +47,7 @@
         <section class="screen detail-screen play-screen" id="play-screen" aria-labelledby="play-title" hidden>
             <p class="eyebrow"><span></span> THE FORGE IS LIT <span></span></p>
             <h2 id="play-title" tabindex="-1">The hearth awaits.</h2>
-            <p class="detail-copy">Your forge session has begun. The coals are glowing; bring your pyrometer to the workbench.</p>
+            <p class="detail-copy">Select a pyrometer node and bring each kiln into its safe operating range.</p>
             <div class="node-bank" role="group" aria-label="Pyrometer filament nodes">
                 <button class="pyro-node" id="pyro-node-1" type="button" aria-pressed="false" aria-label="Node 1, Ember filaments">
                     <span class="node-index">NODE 01</span>
@@ -60,7 +61,26 @@
                 </button>
             </div>
             <p class="node-message is-mismatched" id="node-message" aria-live="polite">MISMATCH · MATCH BOTH FILAMENT COLORS</p>
-            <div class="heat-readout"><span class="heat-mark" aria-hidden="true"></span><span>FURNACE</span><strong>READY</strong></div>
+            <div class="kiln-zones" role="group" aria-label="Kiln temperature controls">
+                <section class="kiln-zone is-cold is-active" id="kiln-zone-1" data-zone="0" data-start="800" data-safe-min="850" data-safe-max="950" data-scale-min="700" data-scale-max="1300" aria-labelledby="kiln-title-1">
+                    <div class="kiln-heading"><h3 id="kiln-title-1">KILN 01</h3><span class="kiln-link">NODE 01 · LIVE</span></div>
+                    <div class="kiln-reading-row"><output class="kiln-reading" aria-live="polite"><span class="kiln-value">800</span><span class="kiln-unit">°C</span></output><span class="kiln-status">TOO COOL</span></div>
+                    <div class="kiln-meter" role="meter" aria-label="Kiln 1 temperature" aria-valuemin="700" aria-valuemax="1300" aria-valuenow="800" aria-valuetext="800 degrees Celsius; below safe range 850 to 950 degrees">
+                        <span class="safe-band" style="left: 25%; width: 16.67%"></span><span class="temperature-marker" style="left: 16.67%"></span>
+                    </div>
+                    <div class="kiln-scale"><span>700</span><span>SAFE 850–950°C</span><span>1300</span></div>
+                    <div class="kiln-controls"><button class="temperature-adjust" type="button" data-change="-25" aria-label="Lower kiln 1 temperature">&#8722;</button><button class="temperature-adjust" type="button" data-change="25" aria-label="Raise kiln 1 temperature">+</button></div>
+                </section>
+                <section class="kiln-zone is-hot" id="kiln-zone-2" data-zone="1" data-start="1200" data-safe-min="1050" data-safe-max="1150" data-scale-min="700" data-scale-max="1300" aria-labelledby="kiln-title-2">
+                    <div class="kiln-heading"><h3 id="kiln-title-2">KILN 02</h3><span class="kiln-link">NODE 02 · STANDBY</span></div>
+                    <div class="kiln-reading-row"><output class="kiln-reading" aria-live="polite"><span class="kiln-value">1200</span><span class="kiln-unit">°C</span></output><span class="kiln-status">TOO HOT</span></div>
+                    <div class="kiln-meter" role="meter" aria-label="Kiln 2 temperature" aria-valuemin="700" aria-valuemax="1300" aria-valuenow="1200" aria-valuetext="1200 degrees Celsius; above safe range 1050 to 1150 degrees">
+                        <span class="safe-band" style="left: 58.33%; width: 16.67%"></span><span class="temperature-marker" style="left: 83.33%"></span>
+                    </div>
+                    <div class="kiln-scale"><span>700</span><span>SAFE 1050–1150°C</span><span>1300</span></div>
+                    <div class="kiln-controls"><button class="temperature-adjust" type="button" data-change="-25" aria-label="Lower kiln 2 temperature">&#8722;</button><button class="temperature-adjust" type="button" data-change="25" aria-label="Raise kiln 2 temperature">+</button></div>
+                </section>
+            </div>
             <div class="player-readout"><span class="player-status-light" aria-hidden="true"></span><span>FORGEKEEPER</span><strong id="movement-state" aria-live="polite">IDLE</strong></div>
             <p class="movement-hint">WASD / ARROWS <span>·</span> CLICK TO WALK</p>
         </section>
