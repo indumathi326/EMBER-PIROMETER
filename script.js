@@ -7,6 +7,7 @@ const screens = {
 };
 const movementState = document.getElementById('movement-state');
 const actionCountDisplay = document.getElementById('action-count');
+const gravityDirectionDisplay = document.getElementById('gravity-direction');
 const nodeMessage = document.getElementById('node-message');
 const nodeSchemes = [
     { label: 'EMBER', glow: '#ff8a35', colors: ['#ffd87d', '#f68c38', '#db4930'] },
@@ -48,15 +49,59 @@ const directionsByKey = {
     arrowright: 'right', d: 'right'
 };
 const pressedDirections = new Set();
-const player = { x: 0, y: 0, facing: 1, state: 'idle', walkPhase: 0, target: null };
+const player = { x: 0, y: 0, velocityX: 0, velocityY: 0, facing: 1, state: 'idle', walkPhase: 0, target: null };
+const gravityDirections = [
+    { x: 0, y: 1, label: 'DOWN' },
+    { x: -1, y: 0, label: 'LEFT' },
+    { x: 0, y: -1, label: 'UP' },
+    { x: 1, y: 0, label: 'RIGHT' }
+];
 let gameActive = false;
 let previousFrame = 0;
 let activeKilnIndex = 0;
 let actionCount = 0;
+let gravityIndex = 0;
 
 function recordAction() {
     actionCount += 1;
     actionCountDisplay.textContent = String(actionCount);
+    if (actionCount % 5 === 0) shiftGravity();
+}
+
+function shiftGravity() {
+    gravityIndex = (gravityIndex + 1) % gravityDirections.length;
+    gravityDirectionDisplay.textContent = gravityDirections[gravityIndex].label;
+    player.target = null;
+}
+
+function resetPlayerPosition() {
+    const bounds = getPlayerBounds();
+    player.x = (bounds.minX + bounds.maxX) / 2;
+    player.y = (bounds.minY + bounds.maxY) / 2;
+    const gravity = gravityDirections[gravityIndex];
+    if (gravity.x < 0) player.x = bounds.minX;
+    if (gravity.x > 0) player.x = bounds.maxX;
+    if (gravity.y < 0) player.y = bounds.minY;
+    if (gravity.y > 0) player.y = bounds.maxY;
+    player.velocityX = 0;
+    player.velocityY = 0;
+}
+
+function getPlayerBounds() {
+    const scale = getPlayerScale();
+    const bodyLength = 92 * scale;
+    const bodyWidth = 24 * scale;
+    const gravity = gravityDirections[gravityIndex];
+    const minX = gravity.x > 0 ? bodyLength : bodyWidth;
+    const maxX = canvas.clientWidth - (gravity.x < 0 ? bodyLength : bodyWidth);
+    const minY = gravity.y > 0 ? bodyLength : bodyWidth;
+    const maxY = canvas.clientHeight - (gravity.y < 0 ? bodyLength : bodyWidth);
+    return {
+        minX,
+        maxX: Math.max(minX, maxX),
+        minY,
+        maxY: Math.max(minY, maxY)
+    };
 }
 
 function updateNodeDisplay(node) {
@@ -222,9 +267,10 @@ function showScreen(name) {
     if (gameActive) {
         actionCount = 0;
         actionCountDisplay.textContent = '0';
+        gravityIndex = 0;
+        gravityDirectionDisplay.textContent = gravityDirections[gravityIndex].label;
         resetNodeMatch();
-        player.x = canvas.clientWidth * .46;
-        player.y = canvas.clientHeight * .83 + 18;
+        resetPlayerPosition();
         setPlayerState('idle');
         requestAnimationFrame(gameFrame);
     } else {
@@ -274,10 +320,10 @@ document.getElementById('game-container').addEventListener('pointerdown', (event
     if (event.target.closest('button, a, .screen')) return;
     const bounds = canvas.getBoundingClientRect();
     const scale = getPlayerScale();
-    const floorY = canvas.clientHeight * .83;
+    const playerBounds = getPlayerBounds();
     player.target = {
-        x: clamp(event.clientX - bounds.left, 26 * scale, canvas.clientWidth - 26 * scale),
-        y: clamp(event.clientY - bounds.top, floorY - 28 * scale, canvas.clientHeight - 18 * scale)
+        x: clamp(event.clientX - bounds.left, playerBounds.minX, playerBounds.maxX),
+        y: clamp(event.clientY - bounds.top, playerBounds.minY, playerBounds.maxY)
     };
     recordAction();
     pressedDirections.clear();
@@ -296,8 +342,12 @@ function gameFrame(timestamp) {
     const delta = previousFrame ? Math.min((timestamp - previousFrame) / 1000, .04) : 0;
     previousFrame = timestamp;
 
-    let moveX = Number(pressedDirections.has('right')) - Number(pressedDirections.has('left'));
-    let moveY = Number(pressedDirections.has('down')) - Number(pressedDirections.has('up'));
+    const gravity = gravityDirections[gravityIndex];
+    const right = { x: gravity.y, y: -gravity.x };
+    let inputX = Number(pressedDirections.has('right')) - Number(pressedDirections.has('left'));
+    let inputY = Number(pressedDirections.has('down')) - Number(pressedDirections.has('up'));
+    let moveX = right.x * inputX + gravity.x * inputY;
+    let moveY = right.y * inputX + gravity.y * inputY;
     if (!moveX && !moveY && player.target) {
         moveX = player.target.x - player.x;
         moveY = player.target.y - player.y;
@@ -317,16 +367,46 @@ function gameFrame(timestamp) {
         const magnitude = Math.hypot(moveX, moveY);
         moveX /= magnitude;
         moveY /= magnitude;
-        const speed = 225 * getPlayerScale();
-        player.x += moveX * speed * delta;
-        player.y += moveY * speed * delta;
-        if (moveX) player.facing = moveX < 0 ? -1 : 1;
-        const scale = getPlayerScale();
-        player.x = clamp(player.x, 26 * scale, canvas.clientWidth - 26 * scale);
-        player.y = clamp(player.y, canvas.clientHeight * .83 - 28 * scale, canvas.clientHeight - 18 * scale);
+        const acceleration = 1400 * getPlayerScale();
+        player.velocityX += moveX * acceleration * delta;
+        player.velocityY += moveY * acceleration * delta;
+    }
+    const speedLimit = 225 * getPlayerScale();
+    const speed = Math.hypot(player.velocityX, player.velocityY);
+    if (speed > speedLimit) {
+        player.velocityX = player.velocityX / speed * speedLimit;
+        player.velocityY = player.velocityY / speed * speedLimit;
+    }
+    const gravityAcceleration = 650 * getPlayerScale();
+    player.velocityX += gravity.x * gravityAcceleration * delta;
+    player.velocityY += gravity.y * gravityAcceleration * delta;
+    if (!isMoving) {
+        const damping = Math.exp(-4 * delta);
+        player.velocityX *= damping;
+        player.velocityY *= damping;
+    }
+    const currentSpeed = Math.hypot(player.velocityX, player.velocityY);
+    if (currentSpeed > speedLimit) {
+        player.velocityX = player.velocityX / currentSpeed * speedLimit;
+        player.velocityY = player.velocityY / currentSpeed * speedLimit;
+    }
+    const bounds = getPlayerBounds();
+    player.x += player.velocityX * delta;
+    player.y += player.velocityY * delta;
+    if (player.x < bounds.minX || player.x > bounds.maxX) {
+        player.x = clamp(player.x, bounds.minX, bounds.maxX);
+        player.velocityX = 0;
+    }
+    if (player.y < bounds.minY || player.y > bounds.maxY) {
+        player.y = clamp(player.y, bounds.minY, bounds.maxY);
+        player.velocityY = 0;
+    }
+    const tangentSpeed = right.x * player.velocityX + right.y * player.velocityY;
+    if (Math.abs(tangentSpeed) > 1) player.facing = tangentSpeed < 0 ? -1 : 1;
+    if (isMoving && Math.abs(tangentSpeed) > 8) {
         player.walkPhase += delta * 11;
     }
-    setPlayerState(isMoving ? 'walking' : 'idle');
+    setPlayerState(Math.hypot(player.velocityX, player.velocityY) > 5 ? 'walking' : 'idle');
     updateCoreState(delta);
 
     drawBackground();
@@ -358,7 +438,10 @@ function drawPlayer(timestamp) {
     const bob = walking ? Math.abs(Math.sin(player.walkPhase)) * 2 : Math.sin(timestamp * .002) * 1.2;
 
     ctx.save();
-    ctx.translate(player.x, player.y - bob * scale);
+    const gravity = gravityDirections[gravityIndex];
+    ctx.translate(player.x, player.y);
+    ctx.rotate(Math.atan2(-gravity.x, gravity.y));
+    ctx.translate(0, -bob * scale);
     ctx.scale(player.facing * scale, scale);
 
     ctx.fillStyle = 'rgba(0, 0, 0, .55)';

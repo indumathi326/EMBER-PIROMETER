@@ -36,7 +36,7 @@
             <p class="detail-copy">A good blade begins at the right heat. Watch the furnace glow and keep your pyrometer close as you work the forge.</p>
             <dl class="field-notes">
                 <div><dt>01</dt><dd>Start a new forge session with <strong>Play Game</strong>.</dd></div>
-                <div><dt>02</dt><dd>Walk with the arrow keys or WASD. Click the floor to move to that spot.</dd></div>
+                <div><dt>02</dt><dd>Walk with the arrow keys or WASD. Click the floor to move to that spot. Gravity turns clockwise after every fifth valid action.</dd></div>
                 <div><dt>03</dt><dd>Cycle either node until both filament spectra match. Green confirms calibration.</dd></div>
                 <div><dt>04</dt><dd>Select a node, then raise or lower its kiln until the reading is inside the safe band.</dd></div>
                 <div><dt>05</dt><dd>Choose <strong>Restart</strong> at any time to return to the hearth.</dd></div>
@@ -93,7 +93,7 @@
                     <div class="kiln-controls"><button class="temperature-adjust" type="button" data-change="-25" aria-label="Lower kiln 2 temperature">&#8722;</button><button class="temperature-adjust" type="button" data-change="25" aria-label="Raise kiln 2 temperature">+</button></div>
                 </section>
             </div>
-            <div class="player-readout"><span class="player-status-light" aria-hidden="true"></span><span>FORGEKEEPER</span><span class="action-count-label">ACTIONS <strong id="action-count" aria-live="polite">0</strong></span><strong id="movement-state" aria-live="polite">IDLE</strong></div>
+            <div class="player-readout"><span class="player-status-light" aria-hidden="true"></span><span>FORGEKEEPER</span><span class="action-count-label">ACTIONS <strong id="action-count" aria-live="polite">0</strong></span><span class="gravity-label">GRAVITY <strong id="gravity-direction" aria-live="polite">DOWN</strong></span><strong id="movement-state" aria-live="polite">IDLE</strong></div>
             <p class="movement-hint">WASD / ARROWS <span>·</span> CLICK TO WALK</p>
         </section>
 
