@@ -37,7 +37,7 @@
             <dl class="field-notes">
                 <div><dt>01</dt><dd>Start a new forge session with <strong>Play Game</strong>.</dd></div>
                 <div><dt>02</dt><dd>Walk with the arrow keys or WASD. Click the floor to move to that spot.</dd></div>
-                <div><dt>03</dt><dd>Select either pyrometer node to cycle its filament spectrum.</dd></div>
+                <div><dt>03</dt><dd>Cycle either node until both filament spectra match. Green confirms calibration.</dd></div>
                 <div><dt>04</dt><dd>Choose <strong>Restart</strong> at any time to return to the hearth.</dd></div>
             </dl>
             <button class="back-button" id="back-button" type="button"><span aria-hidden="true">&#8592;</span> Back to hearth</button>
@@ -59,7 +59,7 @@
                     <span class="node-spectrum">TEMPER</span>
                 </button>
             </div>
-            <p class="node-message" id="node-message" aria-live="polite">TWIN NODES ONLINE</p>
+            <p class="node-message is-mismatched" id="node-message" aria-live="polite">MISMATCH · MATCH BOTH FILAMENT COLORS</p>
             <div class="heat-readout"><span class="heat-mark" aria-hidden="true"></span><span>FURNACE</span><strong>READY</strong></div>
             <div class="player-readout"><span class="player-status-light" aria-hidden="true"></span><span>FORGEKEEPER</span><strong id="movement-state" aria-live="polite">IDLE</strong></div>
             <p class="movement-hint">WASD / ARROWS <span>·</span> CLICK TO WALK</p>

@@ -31,11 +31,37 @@ let previousFrame = 0;
 function updateNodeDisplay(node) {
     const scheme = nodeSchemes[node.spectrumIndex];
     node.button.querySelector('.node-spectrum').textContent = scheme.label;
-    node.button.setAttribute('aria-label', `Node ${pyrometerNodes.indexOf(node) + 1}, ${scheme.label} filaments`);
     node.button.querySelector('.node-shell').style.setProperty('--node-glow', scheme.glow);
     node.filaments.forEach((filament, index) => {
         filament.style.setProperty('--filament-color', scheme.colors[index]);
     });
+}
+
+function updateMatchState() {
+    const matched = pyrometerNodes[0].spectrumIndex === pyrometerNodes[1].spectrumIndex;
+    for (const [index, node] of pyrometerNodes.entries()) {
+        node.button.classList.toggle('matched', matched);
+        node.button.classList.toggle('mismatched', !matched);
+        const scheme = nodeSchemes[node.spectrumIndex];
+        const matchLabel = matched ? 'match confirmed' : 'not matched';
+        node.button.setAttribute('aria-label', `Node ${index + 1}, ${scheme.label} filaments, ${matchLabel}`);
+    }
+    nodeMessage.classList.toggle('is-matched', matched);
+    nodeMessage.classList.toggle('is-mismatched', !matched);
+    nodeMessage.textContent = matched
+        ? 'MATCH CONFIRMED · HEARTH CALIBRATED'
+        : 'MISMATCH · MATCH BOTH FILAMENT COLORS';
+    return matched;
+}
+
+function resetNodeMatch() {
+    for (const [index, node] of pyrometerNodes.entries()) {
+        node.spectrumIndex = index;
+        node.button.classList.remove('selected');
+        node.button.setAttribute('aria-pressed', 'false');
+        updateNodeDisplay(node);
+    }
+    updateMatchState();
 }
 
 function cycleNode(node) {
@@ -46,13 +72,14 @@ function cycleNode(node) {
         otherNode.button.setAttribute('aria-pressed', String(selected));
     }
     updateNodeDisplay(node);
-    nodeMessage.textContent = `NODE ${String(pyrometerNodes.indexOf(node) + 1).padStart(2, '0')} · ${nodeSchemes[node.spectrumIndex].label} FILAMENTS`;
+    updateMatchState();
 }
 
 for (const node of pyrometerNodes) {
     updateNodeDisplay(node);
     node.button.addEventListener('click', () => cycleNode(node));
 }
+updateMatchState();
 
 function showScreen(name) {
     for (const [screenName, screen] of Object.entries(screens)) {
@@ -65,6 +92,7 @@ function showScreen(name) {
     player.target = null;
     previousFrame = 0;
     if (gameActive) {
+        resetNodeMatch();
         player.x = canvas.clientWidth * .46;
         player.y = canvas.clientHeight * .83 + 18;
         setPlayerState('idle');
